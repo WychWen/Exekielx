@@ -17,6 +17,7 @@
  */
 
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import { confirmViaWebUi, hasWebUi } from "./lib/web-bridge.ts";
 
 const DEFAULT_PROTECTED = [
 	".env",
@@ -85,6 +86,14 @@ export default function permissionGateExtension(pi: ExtensionAPI) {
 					if (ok) return undefined;
 					return { block: true, reason: `Path "${filePath}" is protected (pattern "${hit}") — user declined override` };
 				}
+				if (hasWebUi()) {
+					const ok = await confirmViaWebUi(
+						"Protected path",
+						`"${filePath}" matches protected pattern "${hit}". Allow the write?`,
+					);
+					if (ok) return undefined;
+					return { block: true, reason: `Path "${filePath}" is protected (pattern "${hit}") — user declined override` };
+				}
 				return { block: true, reason: `Path "${filePath}" is protected (pattern "${hit}") and no UI is available to confirm an override` };
 			}
 			return undefined;
@@ -101,6 +110,14 @@ export default function permissionGateExtension(pi: ExtensionAPI) {
 
 			const label = event.toolName === "job_start" ? "Destructive background job" : "Destructive command";
 			if (!ctx.hasUI) {
+				if (hasWebUi()) {
+					const ok = await confirmViaWebUi(
+						label,
+						`The command matches /${matched.source}/:\n${command.slice(0, 300)}\n\nAllow it?`,
+					);
+					if (ok) return undefined;
+					return { block: true, reason: `User declined the destructive command (matched /${matched.source}/)` };
+				}
 				return {
 					block: true,
 					reason: `Destructive command blocked (matched /${matched.source}/) and no UI is available to confirm: ${command.slice(0, 200)}`,

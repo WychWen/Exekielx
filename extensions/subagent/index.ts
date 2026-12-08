@@ -22,6 +22,7 @@ import * as path from "node:path";
 import type { AgentToolResult, ThinkingLevel } from "@earendil-works/pi-agent-core";
 import type { Message } from "@earendil-works/pi-ai";
 import { StringEnum } from "@earendil-works/pi-ai";
+import { confirmViaWebUi, hasWebUi } from "../lib/web-bridge.ts";
 import {
 	CONFIG_DIR_NAME,
 	DEFAULT_MAX_BYTES,
@@ -672,7 +673,11 @@ export default function (pi: ExtensionAPI) {
 			);
 			const resolvedSingle = params.agent ? resolveAgent(ctx.cwd, agentScope, params.agent, params.cwd) : undefined;
 
-			if ((agentScope === "project" || agentScope === "both") && confirmProjectAgents && ctx.hasUI) {
+			if (
+				(agentScope === "project" || agentScope === "both") &&
+				confirmProjectAgents &&
+				(ctx.hasUI || hasWebUi())
+			) {
 				let selectedAgents: ResolvedAgent[] = [];
 				if (hasChain) selectedAgents = resolvedChain;
 				else if (hasTasks) selectedAgents = resolvedTasks;
@@ -694,10 +699,15 @@ export default function (pi: ExtensionAPI) {
 				);
 				if (projectAgentsRequested.length > 0) {
 					const sources = projectAgentsRequested.map((agent) => `- ${agent.name}: ${agent.filePath}`).join("\n");
-					const ok = await ctx.ui.confirm(
-						"Run project-local agents?",
-						`Sources:\n${sources}\n\nProject agents are repo-controlled. Only continue for trusted repositories.`,
-					);
+					const ok = ctx.hasUI
+						? await ctx.ui.confirm(
+								"Run project-local agents?",
+								`Sources:\n${sources}\n\nProject agents are repo-controlled. Only continue for trusted repositories.`,
+							)
+						: await confirmViaWebUi(
+								"Run project-local agents?",
+								`Sources:\n${sources}\n\nProject agents are repo-controlled. Only continue for trusted repositories.`,
+							);
 					if (!ok) {
 						return {
 							content: [{ type: "text", text: "Canceled: project-local agents not approved." }],

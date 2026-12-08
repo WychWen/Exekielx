@@ -53,15 +53,17 @@ npm run smoke       # 冒烟测试（fake ExtensionAPI，不启动 pi）
 
 ## Web 客户端
 
-`web/` 是 [pi-web](https://github.com/agegr/pi-web) 的 fork，界面按 Claude 桌面版（参考 dsh Claudestyle 皮肤）统一：陶土橙强调色、暖中性色、Anthropic 字体、输入框内联控件。
+`zcode-ui/` 移植自 [ZCode](https://github.com/zai-org/ZCode) 的 Apache-2.0 前端源码；`gateway/` 是本地 Node 网关，直接在进程内嵌入 `@earendil-works/pi-coding-agent`，复用 pi 自己的 `~/.pi/agent/sessions` JSONL 会话存储。
 
 ```bash
-cd web
-npm install
-npm run dev   # http://localhost:30141
+npm install --ignore-scripts
+npm run dev
+# 打开 http://127.0.0.1:30143/?preview=1
 ```
 
-字体文件因版权不随仓库分发：把 `AnthropicSansWebText.ttf`、`AnthropicMonoWeb.ttf`、`AnthropicSerifWebText.ttf` 放进 `web/public/fonts/` 即生效（缺省时回退系统字体）。
+也可以分开启动：`npm run dev:gateway` 和 `npm run dev:web`。网关默认监听 `127.0.0.1:30144`，前端 dev server 监听 `127.0.0.1:30143`。生产构建用 `npm run build:web`。
+
+当前版本已经接通：会话创建、历史会话读取、prompt 流式返回、工具调用、模型/思考档位选择。ZCode 的登录、计费、插件市场、远控等入口尚未裁剪。
 
 ## 调研文档
 

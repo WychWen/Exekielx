@@ -23,6 +23,7 @@ import {
 } from "@earendil-works/pi-tui";
 import { Type } from "typebox";
 import { text } from "./lib/truncate.ts";
+import { askViaWebUi, hasWebUi } from "./lib/web-bridge.ts";
 
 interface AskDetails {
 	question: string;
@@ -80,6 +81,21 @@ export default function askUserExtension(pi: ExtensionAPI) {
 			// ctx.ui.custom() is TUI-only (RPC mode has dialog methods but no custom
 			// components), so gate on mode like the official question.ts example.
 			if (ctx.mode !== "tui") {
+				if (hasWebUi()) {
+					const answered = await askViaWebUi(params.question, params.options);
+					if (!answered) {
+						return fail("Error: user cancelled the question. Proceed on your own judgment.");
+					}
+					return {
+						content: [text(`User answered: ${answered.answer}`)],
+						details: {
+							question: params.question,
+							options,
+							answer: answered.answer,
+							wasCustom: answered.wasCustom,
+						} as AskDetails,
+					};
+				}
 				return fail("Error: no interactive UI available (non-interactive mode). Proceed on your own judgment.");
 			}
 
