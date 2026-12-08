@@ -5,6 +5,10 @@
   "type": "module",
   "description": "Exekielx: a coding agent built on pi (PiCodingAgent) with custom extensions",
   "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:gateway": "node gateway/server.mjs",
+    "dev:web": "cd zcode-ui && COREPACK_ENABLE_PROJECT_SPEC=0 corepack pnpm@10.33.2 --filter @zcode/web dev --host 127.0.0.1 --port 30143",
+    "build:web": "cd zcode-ui && COREPACK_ENABLE_PROJECT_SPEC=0 corepack pnpm@10.33.2 --filter @zcode/web build",
     "typecheck": "tsc --noEmit",
     "smoke": "node scripts/smoke.mjs"
   },
