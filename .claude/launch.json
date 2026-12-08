@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "exekielx-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 30141,
+      "cwd": "/Users/wych/GolandProjects/Exekielx/web"
+    }
+  ]
+}

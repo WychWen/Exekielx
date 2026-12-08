@@ -1,0 +1,22 @@
+{
+  "name": "exekielx",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Exekielx: a coding agent built on pi (PiCodingAgent) with custom extensions",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-agent-core": "1.8.0",
+    "@earendil-works/pi-ai": "1.8.0",
+    "@earendil-works/pi-coding-agent": "1.8.0",
+    "@earendil-works/pi-tui": "1.8.0",
+    "typebox": "1.3.27",
+    "typescript": "^5.9.3"
+  }
+}
